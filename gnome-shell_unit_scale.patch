@@ -1,0 +1,70 @@
+commit b9bffdd8befe6888db071a631feb9d7b4b7c3b67
+Author: Frédéric Bour <frederic.bour@lakaban.net>
+Date:   Fri Nov 27 14:02:53 2026 +0900
+
+    st: Parse and apply ST_UNIT_SCALE / GTK_UNIT_SCALE
+
+diff --git a/src/st/st-theme-node.c b/src/st/st-theme-node.c
+index 0c10c0b5a..d2b7616a6 100644
+--- a/src/st/st-theme-node.c
++++ b/src/st/st-theme-node.c
+@@ -1228,6 +1228,39 @@ get_parent_font (StThemeNode *node)
+     return st_theme_context_get_font (node->context);
+ }
+ 
++/* Scale factor applied to lengths in px, from ST_UNIT_SCALE or, if unset,
++ * GTK_UNIT_SCALE. Font sizes are not affected.
++ */
++static double
++get_unit_scale (void)
++{
++  static double scale = 1.0;
++  static gsize initialized = 0;
++
++  if (g_once_init_enter (&initialized))
++    {
++      const char *str = g_getenv ("ST_UNIT_SCALE");
++
++      if (str == NULL)
++        str = g_getenv ("GTK_UNIT_SCALE");
++
++      if (str != NULL)
++        {
++          char *endptr;
++          double value = g_ascii_strtod (str, &endptr);
++
++          if (endptr != str && value > 0)
++            scale = value;
++          else
++            g_warning ("Ignoring invalid unit scale '%s'", str);
++        }
++
++      g_once_init_leave (&initialized, 1);
++    }
++
++  return scale;
++}
++
+ static GetFromTermResult
+ get_length_from_term (StThemeNode *node,
+                       CRTerm      *term,
+@@ -1258,7 +1291,7 @@ get_length_from_term (StThemeNode *node,
+     {
+     case NUM_LENGTH_PX:
+       type = ABSOLUTE;
+-      multiplier = 1 * node->cached_scale_factor;
++      multiplier = get_unit_scale () * node->cached_scale_factor;
+       break;
+     case NUM_LENGTH_PT:
+       type = POINTS;
+@@ -3069,6 +3102,10 @@ font_size_from_term (StThemeNode *node,
+     }
+   else if (get_length_from_term (node, term, TRUE, size) == VALUE_FOUND)
+     {
++      /* Font sizes are not affected by the unit scale */
++      if (term->content.num->type == NUM_LENGTH_PX)
++        *size /= get_unit_scale ();
++
+       /* Convert from pixels to Pango units */
+       *size *= 1024;
+       return TRUE;

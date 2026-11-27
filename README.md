@@ -44,6 +44,23 @@ The patch is available for:
 
 You probably want to apply both.
 
+### GNOME Shell
+
+GNOME Shell does not draw its UI with GTK: it uses St, which has its own CSS engine. [gnome-shell_unit_scale.patch](gnome-shell_unit_scale.patch) applies the same scaling to St's `px` lengths (padding, margins, sizes, borders, spacing, icon sizes, shadows, ...). Font sizes are left untouched, including those given in `px`.
+
+The shell reads `ST_UNIT_SCALE`, or falls back to `GTK_UNIT_SCALE` when it is unset, so a single variable can drive GTK and the shell:
+
+```bash
+GTK_UNIT_SCALE=0.9  # GTK apps and GNOME Shell
+ST_UNIT_SCALE=1.0   # optional: keep the shell unscaled
+```
+
+The variable must be in the environment of the shell itself (`/etc/environment`, or `~/.config/environment.d/*.conf` for a single user); log out and back in to apply it. Setting it in `/etc/environment` also affects the GDM login screen.
+
+Limitations:
+- sizes hardcoded in the shell's JavaScript (or in extensions' code) are not scaled, only those coming from CSS;
+- `em`-based lengths follow the font size, so they are not scaled either (same as GTK).
+
 ### Note
 
 This patch is provided without guarantees and is maintained based on personal usage. It has worked well on recent Arch and Fedora systems. Consider this a temporary solution until a better (upstream?) solution becomes available.
@@ -60,17 +77,30 @@ cd gtk-unit-scale
 
 # For Archlinux
 make archlinux-gtk3 archlinux-gtk4
+make archlinux-gnome-shell
 
 # For Fedora
 make fedora-gtk3
 # Manually install the generated packages
 make fedora-gtk4
 # Manually install the generated packages
+make fedora-gnome-shell
+# Manually install the generated packages
+
+# Back to the official packages
+make fedora-revert
 ```
+
+On Fedora, build dependencies are installed on the host, which can conflict with already patched packages: for instance gnome-shell needs `gtk3-devel`, which cannot be installed from the repositories alongside a patched `gtk3`. The `fedora-mock-gtk3`, `fedora-mock-gtk4` and `fedora-mock-gnome-shell` targets instead build in a clean chroot with [mock](https://rpm-software-management.github.io/mock/) (requires `sudo usermod -aG mock $USER`), and leave the packages in `fedora-mock-<package>/RPMS/`.
+
+Locally built packages have no vendor, so dnf refuses by default to swap them with Fedora's: install them with `sudo dnf install --allow-vendor-change <packages>`.
+
+Distribution updates replace the patched packages: rebuild them after each GTK or gnome-shell update.
 
 As for the actual changes, see:
 - [Patch - GTK4](https://github.com/let-def/gtk/blob/packaging/gtk4_unit_scale.patch)
 - [Patch - GTK3](https://github.com/let-def/gtk/blob/packaging/gtk3_unit_scale.patch)
+- [Patch - GNOME Shell](https://github.com/let-def/gtk/blob/packaging/gnome-shell_unit_scale.patch)
 
 The package spec files for Fedora and Arch are patched automatically:
 - [Fedora](https://github.com/let-def/gtk/blob/packaging/spec-patch.sh)

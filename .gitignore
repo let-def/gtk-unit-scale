@@ -1,3 +1,6 @@
 archlinux-gtk3/
 archlinux-gtk4/
 gtk*.src.rpm
+gnome-shell-*.src.rpm
+archlinux-gnome-shell/
+fedora-mock-*/
