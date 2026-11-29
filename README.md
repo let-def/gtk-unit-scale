@@ -39,10 +39,11 @@ This patch has been successfully tested on:
 ### Implementation
 
 The patch is available for:
-- [GTK 4](https://github.com/let-def/gtk/tree/gtk4-unit-scale)
-- [GTK 3](https://github.com/let-def/gtk/tree/gtk3-unit-scale)
+- [GTK4](https://github.com/let-def/gtk-unit-scale/blob/packaging/gtk4_unit_scale.patch)
+- [GTK3](https://github.com/let-def/gtk-unit-scale/blob/packaging/gtk3_unit_scale.patch)
+- [GNOME Shell](https://github.com/let-def/gtk-unit-scale/blob/packaging/gnome-shell_unit_scale.patch)
 
-You probably want to apply both.
+You probably want to apply all of them.
 
 ### GNOME Shell
 
@@ -67,7 +68,7 @@ This patch is provided without guarantees and is maintained based on personal us
 
 ## Installation
 
-The [packaging](https://github.com/let-def/gtk/tree/packaging) branch provides a Makefile and templates for easily building packages.
+The [packaging](https://github.com/let-def/gtk-unit-scale/tree/packaging) branch provides a Makefile and templates for easily building packages.
 
 The simplest way to build the packages:
 
@@ -97,11 +98,6 @@ Locally built packages have no vendor, so dnf refuses by default to swap them wi
 
 Distribution updates replace the patched packages: rebuild them after each GTK or gnome-shell update.
 
-As for the actual changes, see:
-- [Patch - GTK4](https://github.com/let-def/gtk/blob/packaging/gtk4_unit_scale.patch)
-- [Patch - GTK3](https://github.com/let-def/gtk/blob/packaging/gtk3_unit_scale.patch)
-- [Patch - GNOME Shell](https://github.com/let-def/gtk/blob/packaging/gnome-shell_unit_scale.patch)
-
 The package spec files for Fedora and Arch are patched automatically:
-- [Fedora](https://github.com/let-def/gtk/blob/packaging/spec-patch.sh)
-- [Arch](https://github.com/let-def/gtk/blob/packaging/pkgbuild-patch.awk)
+- [Fedora](https://github.com/let-def/gtk-unit-scale/blob/packaging/spec-patch.sh)
+- [Arch](https://github.com/let-def/gtk-unit-scale/blob/packaging/pkgbuild-patch.awk)
