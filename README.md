@@ -101,3 +101,26 @@ Distribution updates replace the patched packages: rebuild them after each GTK o
 The package spec files for Fedora and Arch are patched automatically:
 - [Fedora](https://github.com/let-def/gtk-unit-scale/blob/packaging/spec-patch.sh)
 - [Arch](https://github.com/let-def/gtk-unit-scale/blob/packaging/pkgbuild-patch.awk)
+
+## Flatpak
+
+Flatpak apps use the GTK from their runtime, not the system one. To build
+patched libraries for your installed GNOME runtimes and enable them:
+
+```
+./flatpak.sh build
+GTK_UNIT_SCALE=0.9 ./flatpak.sh enable --all
+```
+
+Restart the apps afterwards. Run `./flatpak.sh disable --all` to undo.
+Rebuild after runtime updates, and run `enable` again when an app moves
+to a new GNOME version.
+
+To enable it for a single app, find its ID and pass it to `enable`:
+
+```
+flatpak list --app --columns=name,application,runtime | grep org.gnome.Platform
+./flatpak.sh enable APP_ID
+```
+
+Only apps using `org.gnome.Platform` are supported.
